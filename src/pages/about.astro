@@ -1,0 +1,80 @@
+---
+import Base from "../layouts/Base.astro";
+import { socials } from "../data/site";
+---
+
+<Base title="About">
+    <section class="about">
+        <img
+            class="about__photo"
+            src="/photos/kc-headshot-web.png"
+            alt="KC with arms raised outdoors"
+            width="142"
+            height="109"
+        />
+        <h1>About me</h1>
+
+        <div class="about__body">
+            <p>
+                Hi! I'm a Senior Solutions Architect at Webflow, based in sunny
+                Oakland, California. Day to day I help enterprise teams work
+                through their technical implementations to get the most out of
+                their websites. My approach starts with a deep understanding of
+                goals and context in order to find the best path forward. The
+                world of the internet is BIG and I love all there is to learn in
+                this space.
+            </p>
+            <p>
+                Previously, I worked as a freelance front end developer for five
+                years, building websites for SMBs, startups, and enterprise
+                companies. Before that, I was a planetarium educator in
+                Nashville. And before-before that, I scooped ice cream at a
+                float shop, rang up groceries at a Kroger, and developed a life
+                long relationship with movies but mostly popcorn as a crew
+                member at AMC Promenade 16 (RIP).
+            </p>
+            <p>
+                When I’m not chronically online, I'm a musician and artist. I
+                also share my home with the two very best cats that have ever
+                existed.
+            </p>
+            <p>
+                If you have a project, question, or would simply like to say
+                hello, <a href={socials.email}>please get in touch</a>!
+            </p>
+        </div>
+    </section>
+</Base>
+
+<style>
+    .about {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 160px;
+    }
+    .about__photo {
+        width: 142px;
+        height: 109px;
+        object-fit: cover;
+        border: 3px solid var(--color-accent);
+        margin-bottom: 24px;
+    }
+    .about__body {
+        max-width: 499px;
+        margin-top: 24px;
+        line-height: 1.5;
+    }
+    .about__body p {
+        margin: 0 0 18px;
+    }
+    .about__body a {
+        text-underline-offset: 2px;
+    }
+
+    @media (max-width: 720px) {
+        .about {
+            margin-top: 64px;
+        }
+    }
+</style>

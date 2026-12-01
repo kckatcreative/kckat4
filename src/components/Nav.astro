@@ -1,0 +1,118 @@
+---
+interface Props {
+    isHome?: boolean;
+}
+const { isHome = false } = Astro.props;
+
+const links = [
+    { label: "About", href: "/about" },
+    // Hidden for now. To bring back: rename src/pages/_work.astro to work.astro and uncomment this line.
+    // { label: "Work", href: "/work" },
+    { label: "Articles", href: "/articles" },
+    { label: "Bookshelf", href: "/bookshelf" },
+];
+const current = Astro.url.pathname.replace(/\/$/, "");
+---
+
+<header class:list={["nav", { "nav--home": isHome }]}>
+    {!isHome && (
+        <a class="nav__name" href="/">
+            KC Katalbas
+        </a>
+    )}
+
+    <nav class="nav__pill" aria-label="Main">
+        {links.map((l) => (
+            <a
+                href={l.href}
+                aria-current={current === l.href ? "page" : undefined}
+            >
+                {l.label}
+            </a>
+        ))}
+    </nav>
+
+    {!isHome && (
+        <a class="nav__cat" href="/cats" aria-label="Cats">
+            <img src="/photos/cat-nav-icon.png" alt="" width="60" height="62" />
+        </a>
+    )}
+</header>
+
+<style>
+    .nav {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        max-width: 1376px;
+        margin: 40px auto 0;
+        padding: 0 16px;
+        min-height: 62px;
+    }
+    .nav__name {
+        justify-self: start;
+        font-family: var(--font-display);
+        font-size: 20px;
+        color: var(--color-text);
+        text-decoration: none;
+        white-space: nowrap;
+    }
+    .nav__pill {
+        grid-column: 2;
+        display: flex;
+        gap: 26px;
+        align-items: center;
+        background: var(--color-accent);
+        color: var(--color-accent-text);
+        border-radius: 6px;
+        height: 49px;
+        padding: 0 19px;
+    }
+    .nav__pill a {
+        text-decoration: none;
+        white-space: nowrap;
+    }
+    .nav__pill a:hover,
+    .nav__pill a[aria-current="page"] {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    .nav__cat {
+        grid-column: 3;
+        justify-self: end;
+    }
+    .nav__cat img {
+        width: 60px;
+        height: 62px;
+        object-fit: cover;
+    }
+
+    @media (max-width: 720px) {
+        .nav {
+            margin-top: 24px;
+            grid-template-columns: 1fr auto;
+            row-gap: 16px;
+        }
+        .nav__name {
+            grid-row: 1;
+            grid-column: 1;
+        }
+        .nav__cat {
+            grid-row: 1;
+            grid-column: 2;
+        }
+        .nav__cat img {
+            width: 44px;
+            height: 46px;
+        }
+        .nav__pill {
+            grid-row: 2;
+            grid-column: 1 / -1;
+            justify-self: center;
+            gap: 20px;
+        }
+        .nav--home .nav__pill {
+            grid-row: 1;
+        }
+    }
+</style>

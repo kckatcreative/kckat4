@@ -1,0 +1,49 @@
+---
+/*
+  Base layout for every page.
+
+  Per-page colors: pass any of these and they override src/styles/global.css
+  for that page only. Leave a key out to keep the site default.
+
+    <Base title="Handmade" theme={{ bg: '#fde8e8', accent: '#1d3b6e', accentText: '#fff', text: '#111' }}>
+*/
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Home page shows only the centered nav pill (no name or cat icon). */
+  isHome?: boolean;
+  theme?: { bg?: string; accent?: string; accentText?: string; text?: string };
+}
+
+const { title, description = 'KC Katalbas — Senior Solutions Architect at Webflow', isHome = false, theme = {} } = Astro.props;
+const pageTitle = title ? `${title} — KC Katalbas` : 'KC Katalbas';
+
+const themeStyle = [
+  theme.bg && `--color-bg:${theme.bg}`,
+  theme.accent && `--color-accent:${theme.accent}`,
+  theme.accentText && `--color-accent-text:${theme.accentText}`,
+  theme.text && `--color-text:${theme.text}`,
+].filter(Boolean).join(';');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href="/photos/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body style={themeStyle || undefined}>
+    <Nav isHome={isHome} />
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>

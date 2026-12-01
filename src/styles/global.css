@@ -1,0 +1,53 @@
+/*
+  SITE THEME
+  ----------
+  These four colors drive the whole site. Change them here to restyle every page.
+  To give ONE page its own colors, pass a `theme` prop to <Base> in that page
+  (see the comment at the top of src/layouts/Base.astro).
+*/
+:root {
+  --color-bg: #e6ffc2;          /* page background */
+  --color-accent: #5c162c;      /* nav pill, photo borders, icons */
+  --color-accent-text: #ffffc6; /* text sitting on the accent color */
+  --color-text: #000000;        /* body text + headlines */
+
+  --font-display: 'ZT Bros Oskon 90s', Georgia, serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+
+@font-face {
+  font-family: 'ZT Bros Oskon 90s';
+  src: url('/fonts/zt_bros_oskon_90s/ZTBrosOskon90s-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: normal;
+  min-height: 100vh;
+}
+
+img { max-width: 100%; display: block; }
+
+a { color: inherit; }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  margin: 0;
+}
+
+h1 { font-size: 40px; }
+
+main {
+  padding: 0 16px 120px;
+}

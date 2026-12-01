@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+
+/*
+  Cat collage. Positions are in pixels on a 1512px-wide canvas (same as the Figma frame)
+  and scale with the window. Later items sit on top of earlier ones.
+  To add a cat: put the photo in public/photos/cats/ and add a line with where it goes.
+*/
+const CANVAS = { width: 1512, height: 1560 };
+
+const cats = [
+  { src: 'Two cats curled up on a chair.png', alt: 'Two cats curled up together on a blue armchair', x: 78, y: 112, w: 407 },
+  { src: 'Black-and-white cat held in arms.png', alt: 'A black-and-white cat being held, one paw stretched out', x: 669, y: 260, w: 431 },
+  { src: 'Two cats beside a blue chair.png', alt: 'Two cats by a blue chair, one on the seat and one on the rug', x: 1146, y: 71, w: 366 },
+  { src: 'Two cats in an open suitcase.png', alt: 'Two cats lying in an open suitcase', x: 85, y: 1035, w: 708 },
+  { src: 'Fluffy cat sitting — cutout.png', alt: 'A fluffy grey and white cat sitting', x: 628, y: 1228, w: 288 },
+  { src: '16F0537C-068D-4F80-8245-D2062618CE26_1_105_c 1.png', alt: 'A black-and-white cat sniffing a microphone at a desk', x: 514, y: 543, w: 278 },
+  { src: '84602FB9-7520-4177-AFC1-B05F614357F5_1_105_c 1.png', alt: 'A black-and-white cat perched in a hallway full of framed pictures', x: 1029, y: 989, w: 295 },
+];
+---
+<Base title="Cats">
+  <h1 class="visually-hidden">Cats</h1>
+  <div class="collage" style={`--cw:${CANVAS.width};--ch:${CANVAS.height}`}>
+    {cats.map((c) => (
+      <img
+        src={`/photos/cats/${c.src}`}
+        alt={c.alt}
+        loading="lazy"
+        style={`--x:${c.x};--y:${c.y};--w:${c.w}`}
+      />
+    ))}
+  </div>
+</Base>
+
+<style>
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .collage {
+    position: relative;
+    max-width: calc(var(--cw) * 1px);
+    margin: 0 auto;
+    aspect-ratio: var(--cw) / var(--ch);
+  }
+  .collage img {
+    position: absolute;
+    left: calc(var(--x) / var(--cw) * 100%);
+    top: calc(var(--y) / var(--ch) * 100%);
+    width: calc(var(--w) / var(--cw) * 100%);
+    height: auto;
+  }
+
+  /* Phones: the collage would be tiny, so show a simple two-column stack instead. */
+  @media (max-width: 720px) {
+    .collage {
+      aspect-ratio: auto;
+      margin-top: 32px;
+      columns: 2;
+      column-gap: 12px;
+    }
+    .collage img {
+      position: static;
+      width: 100%;
+      margin-bottom: 12px;
+      break-inside: avoid;
+    }
+  }
+</style>

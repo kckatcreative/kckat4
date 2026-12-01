@@ -1,0 +1,202 @@
+---
+import Base from "../layouts/Base.astro";
+
+/*
+  To add a new year: drop the image in public/photos/lunar-calendars/ and add a line below.
+  width/height are the image's pixel size (keeps the page from jumping while it loads).
+*/
+const calendars = [
+    {
+        year: "2020",
+        src: "/photos/lunar-calendars/lc-20.png",
+        width: 417,
+        height: 1000,
+    },
+    {
+        year: "2021",
+        src: "/photos/lunar-calendars/lc-21.png",
+        width: 417,
+        height: 1000,
+    },
+    {
+        year: "2022",
+        src: "/photos/lunar-calendars/lc-22.png",
+        width: 417,
+        height: 1000,
+    },
+    {
+        year: "2023",
+        src: "/photos/lunar-calendars/lc-23.png",
+        width: 647,
+        height: 1000,
+    },
+    {
+        year: "2024",
+        src: "/photos/lunar-calendars/lc-24.png",
+        width: 466,
+        height: 1017,
+    },
+    {
+        year: "2025",
+        src: "/photos/lunar-calendars/lc-25.png",
+        width: 466,
+        height: 1017,
+    },
+    {
+        year: "2026",
+        src: "/photos/lunar-calendars/lc-26.png",
+        width: 466,
+        height: 1017,
+    },
+    {
+        year: "2027",
+        src: "/photos/lunar-calendars/lc-27.png",
+        width: 466,
+        height: 1017,
+    },
+];
+---
+
+<Base title="Lunar Calendars">
+    <h1 class="lunar__title">Lunar Calendars</h1>
+    <p class="lunar__intro">
+        Since 2020 I’ve been making a printed lunar calendar each year. At first
+        it started out as a new years gift but also an art product for me to
+        sell. As the years went on, it just became a fun thing for me to give
+        away alongside Christmas cards each year. I think they just look SO
+        cool. I’ve heard they’re helpful for folks celebrating certain holidays,
+        casting spells, or just knowing when to stargaze. Here are the Lunar
+        calendars of the last 7 years.
+    </p>
+
+    <!--
+    Pinned side-scroll: this section sticks to the screen (full viewport height) and
+    scrolling down moves the calendars sideways. The script below sets the section's
+    height so the vertical scroll distance equals the row's width.
+  -->
+    <section class="lunar__scroller" data-hscroll>
+        <div class="lunar__pin">
+            <ul class="lunar__track" aria-label="Lunar calendars by year">
+                {calendars.map((c) => (
+                    <li class="lunar__item">
+                        <h2>{c.year}</h2>
+                        <img
+                            src={c.src}
+                            alt={`${c.year} lunar calendar`}
+                            width={c.width}
+                            height={c.height}
+                        />
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </section>
+</Base>
+
+<script>
+    const section = document.querySelector<HTMLElement>("[data-hscroll]")!;
+    const track = section.querySelector<HTMLElement>(".lunar__track")!;
+    let distance = 0;
+
+    function measure() {
+        distance = Math.max(0, track.scrollWidth - window.innerWidth);
+        section.style.height = `${distance + window.innerHeight}px`;
+        update();
+    }
+
+    function update() {
+        const scrolled = Math.min(
+            Math.max(-section.getBoundingClientRect().top, 0),
+            distance,
+        );
+        track.style.transform = `translate3d(${-scrolled}px, 0, 0)`;
+    }
+
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", measure);
+    track
+        .querySelectorAll("img")
+        .forEach((img) => img.addEventListener("load", measure));
+    measure();
+</script>
+
+<style>
+    .lunar__title {
+        font-size: 96px;
+        text-align: center;
+        margin: 98px 0 62px;
+        line-height: 1.2;
+    }
+    .lunar__intro {
+        max-width: 656px;
+        margin: 0 auto;
+        line-height: 1.5;
+    }
+
+    .lunar__scroller {
+        --pad-y: 40px; /* space above/below the row inside the pinned screen */
+        --year-h: 72px; /* year label height (48px × 1.5 line height) */
+        --year-gap: 26px;
+        --edge: max(
+            16px,
+            calc(50% - 328px)
+        ); /* first calendar lines up with the paragraph */
+        margin: 80px -16px 0; /* break out of the page side padding */
+        height: 100dvh; /* replaced by the script with the full scroll distance */
+    }
+    .lunar__pin {
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+    }
+    .lunar__track {
+        list-style: none;
+        margin: 0;
+        padding: 0 var(--edge);
+        display: flex;
+        gap: 72px;
+        align-items: flex-end;
+        will-change: transform;
+    }
+    .lunar__item {
+        flex: none;
+    }
+    .lunar__item h2 {
+        font-size: 48px;
+        line-height: 1.5;
+        height: var(--year-h);
+        margin-bottom: var(--year-gap);
+    }
+    .lunar__item img {
+        height: calc(
+            100dvh - 2 * var(--pad-y) - var(--year-h) - var(--year-gap)
+        );
+        width: auto;
+        max-width: none;
+    }
+
+    @media (max-width: 720px) {
+        .lunar__title {
+            font-size: 56px;
+            margin: 48px 0 32px;
+        }
+        .lunar__intro {
+            font-size: 17px;
+        }
+        .lunar__scroller {
+            --pad-y: 24px;
+            --year-h: 48px;
+            --year-gap: 12px;
+            margin-top: 48px;
+        }
+        .lunar__track {
+            gap: 32px;
+        }
+        .lunar__item h2 {
+            font-size: 32px;
+        }
+    }
+</style>

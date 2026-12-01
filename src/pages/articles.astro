@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+
+/*
+  Articles list.
+  To add a new article: create src/pages/your-slug.astro, then add { title, href: '/your-slug' } here.
+*/
+const articles: { title: string; href: string }[] = [
+  { title: 'Lunar Calendars', href: '/lunar-calendars' },
+  { title: 'Things I made with my hands in 2026', href: '/handmade-2026' },
+  { title: 'Bookshelf', href: '/bookshelf' },
+];
+
+/*
+  Coming later (give each one a page, then move it up into the list above):
+  - Getting into astronomy starter kit
+  - Personal canon of YouTube videos
+  - Playlists for everything
+  - San francisco recs
+  - Nashville recs
+*/
+---
+<Base title="Articles">
+  <h1 class="articles__title">Articles</h1>
+  <ul class="articles__list">
+    {articles.map((a) => (
+      <li><a href={a.href}>{a.title}</a></li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .articles__title {
+    text-align: center;
+    margin: 141px 0 26px;
+  }
+  .articles__list {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    max-width: 499px;
+    text-align: center;
+    font-size: 20px;
+    line-height: 1.5;
+  }
+  .articles__list a {
+    text-decoration: none;
+  }
+  .articles__list a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 720px) {
+    .articles__title { margin-top: 64px; }
+    .articles__list { font-size: 18px; }
+  }
+</style>

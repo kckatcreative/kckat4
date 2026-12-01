@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { socials } from '../data/site';
+import LinkedIn from '../icons/linkedin.svg';
+import YouTube from '../icons/youtube.svg';
+import Email from '../icons/email.svg';
+---
+<Base isHome>
+  <section class="hero">
+    <img class="hero__photo" src="/photos/kc-headshot-web.png" alt="KC with arms raised outdoors" width="142" height="109" />
+    <h1>KC Katalbas</h1>
+    <p class="hero__role">Senior Solutions Architect at Webflow</p>
+    <ul class="hero__socials">
+      <li><a href={socials.linkedin} aria-label="LinkedIn"><LinkedIn /></a></li>
+      <li><a href={socials.youtube} aria-label="YouTube"><YouTube /></a></li>
+      <li><a href={socials.email} aria-label="Email"><Email /></a></li>
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-top: 160px;
+  }
+  .hero__photo {
+    width: 142px;
+    height: 109px;
+    object-fit: cover;
+    border: 3px solid var(--color-accent);
+    margin-bottom: 24px;
+  }
+  .hero__role {
+    margin: 8px 0 29px;
+  }
+  .hero__socials {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .hero__socials a {
+    display: block;
+    color: var(--color-accent);
+  }
+  .hero__socials a:hover { opacity: 0.75; }
+
+  @media (max-width: 720px) {
+    .hero { margin-top: 96px; }
+  }
+</style>

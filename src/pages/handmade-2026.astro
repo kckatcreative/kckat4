@@ -1,0 +1,112 @@
+---
+import Base from "../layouts/Base.astro";
+
+/*
+  To add something you made: put the photo in public/photos/handmade-2026/ and add a line below.
+  width/height are the image's pixel size (keeps the page from jumping while it loads).
+*/
+const items = [
+    {
+        title: "My first baby quilt!",
+        src: "/photos/handmade-2026/Grass background behind patchwork quilt.png",
+        alt: "A colorful patchwork baby quilt with appliqué animals, held up against a grass background",
+        width: 672,
+        height: 840,
+    },
+    {
+        title: "This quilted map of Salt Point State Park",
+        src: "/photos/handmade-2026/Ocean background behind map artwork.png",
+        alt: "A quilted topographic map of Salt Point State Park in yellow-green and white, against an ocean background",
+        width: 673,
+        height: 667,
+    },
+    {
+        title: "This perfect ratatouille",
+        src: "/photos/handmade-2026/Spiral fruit tart.png",
+        alt: "A ratatouille with vegetables arranged in a tight spiral",
+        width: 664,
+        height: 656,
+    },
+];
+---
+
+<!-- This page uses its own colors. Change them here; leave one out to use the site default. -->
+<Base
+    title="Things I made in 2026"
+    theme={{ bg: "#ddf5ff", accent: "#700068" }}
+>
+    <h1 class="made__title">Things I made with my hands in 2026</h1>
+    <p class="made__intro">
+        Having an extremely digital job makes me extremely lean into hobbies
+        that do not have a screen involved. For a long time this was mostly
+        Crochet and painting, but I’ve recently gotten into sewing as well. This
+        year has spawned many new items! I don’t think this covers quite all of
+        them but here’s all the things I’ve made in 2026
+    </p>
+
+    <div class="made__list">
+        {items.map((item) => (
+            <section class="made__item">
+                <h2>{item.title}</h2>
+                <img
+                    src={item.src}
+                    alt={item.alt}
+                    width={item.width}
+                    height={item.height}
+                    loading="lazy"
+                />
+            </section>
+        ))}
+    </div>
+</Base>
+
+<style>
+    .made__title {
+        font-size: 96px;
+        line-height: 1.2;
+        text-align: center;
+        max-width: 620px;
+        margin: 98px auto 37px;
+    }
+    .made__intro {
+        max-width: 656px;
+        margin: 0 auto;
+        line-height: 1.5;
+    }
+    .made__list {
+        max-width: 683px;
+        margin: 89px auto 0;
+        display: flex;
+        flex-direction: column;
+        gap: 88px;
+    }
+    .made__item h2 {
+        font-size: 40px;
+        line-height: 1.5;
+        margin-bottom: 30px;
+    }
+    .made__item img {
+        width: 100%;
+        max-width: 672px;
+        height: auto;
+        margin: 0 auto;
+    }
+
+    @media (max-width: 720px) {
+        .made__title {
+            font-size: 52px;
+            margin: 48px auto 24px;
+        }
+        .made__intro {
+            font-size: 17px;
+        }
+        .made__list {
+            margin-top: 56px;
+            gap: 56px;
+        }
+        .made__item h2 {
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+    }
+</style>

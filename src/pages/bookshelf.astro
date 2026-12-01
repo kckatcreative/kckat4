@@ -1,0 +1,158 @@
+---
+import Base from '../layouts/Base.astro';
+import { bookshelf, type Book } from '../data/books';
+
+/*
+  Covers come from Google Books when the site is built, so there's nothing to upload.
+  Edit the list in src/data/books.ts — see the top of that file for how to pick a specific cover.
+  Needs a free API key in .env as GOOGLE_BOOKS_API_KEY. Without one, books show as text tiles.
+*/
+type Found = { cover?: string; link?: string };
+const API_KEY = import.meta.env.GOOGLE_BOOKS_API_KEY;
+const cache: Map<string, Found> = ((globalThis as any).__bookCache ??= new Map());
+
+const coverFor = (id: string) => `https://books.google.com/books/content?id=${id}&printsec=frontcover&img=1&zoom=1&fife=w600`;
+const linkFor = (id: string) => `https://books.google.com/books?id=${id}`;
+
+// Accepts a bare Google Books id or any Google Books / Play Books link.
+function googleId(value: string) {
+  return value.match(/[?&]id=([\w-]+)/)?.[1] ?? value.match(/\/edition\/[^/]+\/([\w-]+)/)?.[1] ?? value.trim();
+}
+
+const norm = (s = '') => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const hasCover = (i: any) => !!i.volumeInfo?.imageLinks?.thumbnail;
+// Editions with a preview/ebook have high-res covers; catalog-only ones are small.
+const isHiRes = (i: any) => hasCover(i) && i.accessInfo?.viewability !== 'NO_PAGES';
+
+async function lookup(book: Book): Promise<Found> {
+  // 1. You picked the image yourself.
+  if (book.cover) return { cover: book.cover, link: book.google ? linkFor(googleId(book.google)) : undefined };
+  // 2. You picked the Google Books edition.
+  if (book.google) {
+    const id = googleId(book.google);
+    return { cover: coverFor(id), link: linkFor(id) };
+  }
+
+  const cacheKey = JSON.stringify(book);
+  if (cache.has(cacheKey)) return cache.get(cacheKey)!;
+
+  // 3. Search by ISBN, or by title + author.
+  const q = book.isbn ? `isbn:${book.isbn}` : `intitle:"${book.title}" inauthor:"${book.author}"`;
+  const params = new URLSearchParams({ q, printType: 'books', maxResults: '10', langRestrict: 'en' });
+  if (API_KEY) params.set('key', API_KEY);
+
+  try {
+    const res = await fetch(`https://www.googleapis.com/books/v1/volumes?${params}`);
+    if (!res.ok) {
+      console.warn(`[bookshelf] Google Books ${res.status} for "${book.title}"`);
+      return {};
+    }
+    const all: any[] = (await res.json()).items ?? [];
+    const items = all.filter((i) => (i.volumeInfo?.language ?? 'en') === 'en');
+    // Right title first (sharp cover if possible), then anything with a cover.
+    const exact = (i: any) => norm(i.volumeInfo?.title) === norm(book.title);
+    const hit =
+      items.find((i) => exact(i) && isHiRes(i)) ??
+      items.find((i) => exact(i) && hasCover(i)) ??
+      items.find(isHiRes) ??
+      items.find(hasCover);
+    if (!hit) return {};
+
+    const found = { cover: coverFor(hit.id), link: linkFor(hit.id) };
+    cache.set(cacheKey, found);
+    return found;
+  } catch {
+    return {};
+  }
+}
+
+// One request at a time to stay polite with the API.
+const shelves = [];
+for (const shelf of bookshelf) {
+  const books = [];
+  for (const b of shelf.books) books.push({ ...b, ...(await lookup(b)) });
+  shelves.push({ year: shelf.year, books });
+}
+---
+<Base title="Bookshelf">
+  <h1 class="shelf__title">Bookshelf</h1>
+
+  {shelves.map((shelf) => (
+    <section class="shelf">
+      <h2 class="shelf__year">{shelf.year}</h2>
+      <ul class="shelf__grid">
+        {shelf.books.map((b) => {
+          const label = `${b.title} by ${b.author}`;
+          const cover = b.cover
+            ? <img src={b.cover} alt={label} width="172" height="260" loading="lazy" />
+            : <span class="shelf__fallback">{b.title}<br /><em>{b.author}</em></span>;
+          return (
+            <li class="shelf__book" title={label}>
+              {b.link ? <a href={b.link} target="_blank" rel="noopener">{cover}</a> : cover}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .shelf__title {
+    text-align: center;
+    margin: 60px 0 50px;
+  }
+  .shelf {
+    max-width: 1248px;
+    margin: 0 auto 71px;
+  }
+  .shelf__year {
+    font-size: 24px;
+    margin-bottom: 21px;
+  }
+  .shelf__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 172px);
+    justify-content: space-between;
+    row-gap: 71px;
+  }
+  .shelf__book,
+  .shelf__book a {
+    display: block;
+    width: 172px;
+    aspect-ratio: 172 / 260;
+  }
+  .shelf__book img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .shelf__book a:hover { opacity: 0.85; }
+  .shelf__fallback {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    height: 100%;
+    padding: 12px;
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .shelf__fallback em { font-family: var(--font-body); font-size: 12px; font-style: normal; margin-top: 8px; }
+
+  @media (max-width: 1100px) {
+    .shelf__grid { grid-template-columns: repeat(auto-fill, 172px); justify-content: center; gap: 40px; }
+  }
+  @media (max-width: 640px) {
+    .shelf__title { margin: 40px 0 32px; }
+    .shelf__grid { grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
+    .shelf__book, .shelf__book a { width: 100%; }
+  }
+</style>
